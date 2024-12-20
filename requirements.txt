@@ -1,13 +1,14 @@
 # Web framework and server
-fastapi==0.103.1
-uvicorn[standard]==0.23.3
+uvicorn[standard]==0.23.2
+fastapi==0.115.6  # Compatible with gradio
+starlette>=0.40.0,<1.0  # Ensure compatibility
 
 # Data handling
 pandas==2.1.1
 numpy==1.26.1
 
 # Soccer data package
-soccerdata==0.4.0
+soccerdata
 
 # Environment variables
 python-dotenv==1.0.0

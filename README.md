@@ -18,7 +18,7 @@ repo/
 │   │   ├── __init__.py
 │   │   ├── loaders.py     # Functions for loading datasets
 │   │   ├── preprocessors.py  # Data preprocessing logic
-│   │   ├── soccerdata/    # Soccerdata-specific scripts (optional)
+│   │   ├── footballdata/    # Soccerdata-specific scripts (optional)
 │   │   │   ├── dataset1.py
 │   │   │   ├── dataset2.py
 │   │   │   └── __init__.py
