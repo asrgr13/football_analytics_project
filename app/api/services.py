@@ -1,7 +1,7 @@
 """
 services.py
      - soccerdata packages to call datasets required for functionality
-     - Date: 2024-12-19
+     - Date: 2024-12-27 {Latest Update}
      - v0: Understat package, FBref package
      - Functionality:
        -- Top scorers of Football league in a season
@@ -12,6 +12,7 @@ services.py
 """
 import pandas as pd
 from app.data.footballdata import understat_data
+from app.data.footballdata import fbref_data
 
 def fetch_top_scorers(league_name, season):
     """
@@ -71,3 +72,10 @@ def get_biggest_win_defeat(league_name, season, club_name, home_or_away):
         )
 
     return win_result, loss_result
+
+def fetch_league_table(league_name, season):
+    league_table = fbref_data.fetch_team_season_stats(league_name, season)
+    league_table = league_table[['team','matches','wins','draws','losses','goals_for','goals_against','points']]
+    league_table = league_table.sort_values(by="points",ascending = False).reset_index(drop=True)
+
+    return league_table
