@@ -33,8 +33,7 @@ repo/
 │   └── __init__.py
 │
 ├── requirements.txt       # Python dependencies
-├── .gitignore             # Files and directories to ignore in Git
-├── .env                   # Environment variables (not tracked by Git)
-├── README.md              # Project documentation
-└── LICENSE                # License for the project (optional)
-
+├── .gitignore            # Files and directories to ignore in Git
+├── .env                  # Environment variables (not tracked by Git)
+├── README.md             # Project documentation
+└── LICENSE               # License for the project (optional)
