@@ -1,9 +1,14 @@
-## Mini Project: Football Analytics Chatbot
+# Mini Project: Football Analytics Chatbot
+
+## Introduction
 
 Concept of chatbot that provides football analysis including player analysis, matches statistics, information of football leagues
 
-Structure:
+## Structure
 
+Below is the repository structure for this project:
+
+```
 repo/
 │
 ├── app/
@@ -37,3 +42,4 @@ repo/
 ├── .env                  # Environment variables (not tracked by Git)
 ├── README.md             # Project documentation
 └── LICENSE               # License for the project (optional)
+```
