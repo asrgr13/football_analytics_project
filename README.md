@@ -11,14 +11,10 @@ Concept of chatbot that provides football analysis including player analysis, ma
 2️⃣ notebooks/: Jupyter notebooks for step-by-step experimentation (e.g., data exploration, feature engineering).
 
 3️⃣ src/: Python scripts for modular operations:
-
-• data/: Data loading, cleaning, and splitting.
-
-• features/: Feature engineering and selection.
-
-• models/: Model training, prediction, and evaluation.
-
-• visualizations/: Generate charts and visual insights.
+    • data/: Data loading, cleaning, and splitting.
+    • features/: Feature engineering and selection.
+    • models/: Model training, prediction, and evaluation.
+    • visualizations/: Generate charts and visual insights.
 
 4️⃣ tests/: Unit tests to ensure scripts and pipelines are functioning correctly.
 
@@ -42,7 +38,7 @@ Below is the repository structure for this project:
 │   ├── 📄 03-model-training.ipynb
 │   ├── 📄 04-evaluation.ipynb
 │
-├── 📁 src/
+├── 📁 services/
 │   ├── 📁 data/
 │   │   ├── 📄 load_data.py
 │   │   ├── 📄 process_data.py
