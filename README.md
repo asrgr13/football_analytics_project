@@ -24,6 +24,8 @@ Concept of chatbot that provides football analysis including player analysis, ma
 
 Below is the repository structure for this project:
 
+1. App Project
+
 ```
 📁 data-science-project/
 │
@@ -84,4 +86,24 @@ Below is the repository structure for this project:
 ├── 📄 .gitignore
 ├── 📄 LICENSE
 └── 📄 run_app.py            # Entry point to run Streamlit
+```
+
+2. Machine Learning Project
+
+```
+football_scouting_project/
+├── 📁 data/
+│   ├── 📁 raw/               # Raw exports from FBref or other sources
+│   └── 📁 processed/         # Cleaned & merged datasets
+├── 📁 notebooks/
+│   ├── 📄 01-data-collection.ipynb
+│   ├── 📄 02-feature-engineering.ipynb
+│   ├── 📄 03-modeling-similarity.ipynb
+│   └── 📄 04-visualization.ipynb
+├── 📁 src/
+│   ├── 📄 data_utils.py      # Scripts for loading & preprocessing
+│   └── 📄 modeling.py        # Similarity, clustering, or ML logic
+├── 📄 requirements.txt
+└── 📄 README.md
+
 ```
