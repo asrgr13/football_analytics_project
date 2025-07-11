@@ -6,11 +6,13 @@
 #   - soccerdata
 
 import soccerdata as sd
+import pandas as pd
+from datetime import datetime
 
 
 # Input for function: League name, season {year}
 
-def player_season_stats_data(league_name, season):
+def player_season_stats_data_understat(league_name, season):
     """
     Fetch league player season statistics from soccerdata:Understat.
     """
@@ -24,7 +26,7 @@ def player_season_stats_data(league_name, season):
     return player_season_stats
 
 
-def league_name_data(season):
+def league_name_data_understat(season):
     """
     Fetch league name data from soccerdata:Understat.
     """
@@ -32,3 +34,21 @@ def league_name_data(season):
     league_name = understat.read_leagues().reset_index().sort_values(by='league_id', ascending=True)
     
     return league_name
+
+def player_season_stats_data_FBref(league_name, season):
+    """
+    Fetch league squad data from soccerdata:FBRef.
+    """
+    fbref = sd.FBref(leagues=league_name, seasons=f"{season}")
+    squad_stats = fbref.read_player_season_stats(stat_type="standard")
+
+    return squad_stats
+
+def team_season_stats_data_FBref(league_name, season, type):
+    """
+    Fetch league team data from soccerdata:FBRef.
+    """
+    fbref = sd.FBref(leagues=league_name, seasons=f"{season}")
+    team_stats = fbref.read_player_season_stats(stat_type=f"{type}")
+
+    return team_stats
