@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0f0b14;--panel:#1a1422;--alt:#201929;--line:#2e2539;--text:#f3eef7;--muted:#a597b3;--accent:#ff2882;--head:#2a1140;--tint:26%}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f3f7;--panel:#fff;--alt:#f8f6f9;--line:#ece5ed;--text:#37003c;--muted:#75607a;--head:#37003c;--tint:18%}
+body{margin:0;display:flex;min-height:100vh;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+aside{width:220px;flex:none;box-sizing:border-box;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px;padding:20px 12px;background:var(--panel);border-right:1px solid var(--line)}
+#logo{max-width:100%;max-height:72px;object-fit:contain;align-self:flex-start;background:#fff;border-radius:8px;padding:8px;box-sizing:border-box}
+h1{font-size:1.15rem;margin:0;padding:0 8px}
+nav{display:flex;flex-direction:column;gap:4px}
+button{font:600 .9rem Manrope,system-ui,sans-serif;background:none;border:0;border-radius:8px;color:var(--muted);text-align:left;padding:10px 12px;cursor:pointer}
+nav button[aria-current]{background:var(--accent);color:#fff}
+#theme{margin-top:auto;border:1px solid var(--line);color:var(--text)}
+main{flex:1;min-width:0;max-width:1100px;margin:0 auto;padding:24px}
+select{font:inherit;padding:8px;margin:0 8px 16px 0;max-width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.85rem}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--accent)}
+tbody tr:nth-child(even){background:var(--alt)}
+td img{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-right:8px}
+td img.face{width:32px;height:40px}
+.league th{background:var(--head);color:#fff}
+.league td{font-weight:600}
+.league td:nth-child(2){text-transform:uppercase;width:100%;white-space:normal}
+.ucl{--zone:#4fc3f7}.uel{--zone:#ff8a00}.uecl{--zone:#39ff14}.rel{--zone:#ff1020}
+.league tbody tr[class]{background:color-mix(in srgb,var(--zone) var(--tint),var(--panel))}
+.league tr[class] td:first-child{box-shadow:inset 5px 0 var(--zone)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.8rem;padding:0;list-style:none}
+.legend li::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;background:var(--zone)}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.card{flex:1 1 240px;background:var(--panel);border-top:4px solid #00c2ff;border-radius:12px;padding:12px}
+.card:nth-child(2){border-color:var(--accent)}
+.card img{height:120px}
+.faces{display:flex;align-items:center;gap:20px}
+.card img.crest{height:72px;width:72px;object-fit:contain}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+.card dd{margin:0;font-weight:600}
+.chart{max-width:560px;margin:auto}
+@media (max-width:700px){
+body{display:block}
+aside{width:auto;height:auto;position:static;gap:8px}
+nav{flex-direction:row;overflow-x:auto}
+nav button{white-space:nowrap}
+main{padding:12px}
+}
+h1,nav button{text-transform:uppercase}
+.summary{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.summary>.card{flex:1 1 240px;border-color:var(--club)}
+.summary .card img{height:72px}
+.big{font-size:2.4rem;font-weight:700;margin:0}
+.stars{color:#ffc400;letter-spacing:2px}
+.pitch{flex:2 1 360px;max-width:620px;height:600px;position:relative;color:#fff}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%}
+.player{position:absolute;transform:translate(-50%,-50%);width:76px;text-align:center;font-size:.72rem;font-weight:600;text-shadow:0 1px 3px #000}
+.shirt{position:relative;width:50px;height:46px;margin:0 auto;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px #0008)}
+.shirt i{position:absolute;inset:0;background:var(--club);clip-path:polygon(30% 0,42% 9%,58% 9%,70% 0,100% 20%,87% 43%,77% 37%,77% 100%,23% 100%,23% 37%,13% 43%,0 20%)}
+.shirt img{position:absolute;left:15px;top:12px;width:20px;height:20px;object-fit:contain;background:#fff;border-radius:50%;padding:1px}
+.role{display:inline-block;background:#000a;border-radius:4px;padding:0 5px;font-size:.65rem}
+.panels{flex-basis:100%;display:flex;flex-wrap:wrap;gap:16px}
+.panels .card{flex:1 1 240px}
+.panels .card.wide{flex-basis:100%;height:280px}
+.form{display:flex;justify-content:space-between;gap:8px;margin:6px 0}
+.W{color:#1fc16b}.D{color:var(--muted)}.L{color:#ff4d5e}
+/* v8: executive layout */
+:root{--bg:#140a1d;--panel:#1f1230;--alt:#241636;--line:#372449}
+:root[data-theme=light]{--bg:#f4f3f7;--panel:#fff;--alt:#faf9fc;--line:#e4e0ea}
+body{font-size:14px;line-height:1.5}
+aside{background:#37003c;border-right:3px solid #00ff85;color:#fff}
+h1{font-size:1rem;font-weight:800;letter-spacing:.08em}
+h2{font-size:1.6rem;font-weight:800;margin:0}
+h3{font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+nav button{color:#d9cce2;letter-spacing:.06em;font-size:.78rem}
+nav button[aria-current]{background:#ff2882;color:#fff}
+#theme{color:#fff;border-color:#ffffff40}
+main{max-width:1200px;padding:32px}
+th{color:var(--muted);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase}
+.card,.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.summary>.card{border-top:3px solid var(--club)}
+.club-head{flex-basis:100%;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.club-head img{width:56px;height:56px;object-fit:contain}
+.kpis{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi small{display:block;color:var(--muted);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase}
+.kpi strong{font-size:1.5rem;font-weight:800}
+.card dl{grid-template-columns:repeat(2,auto 1fr)}
+.cards .card img{height:90px}
+.cards .card img.crest{height:56px;width:56px}
+@media (max-width:700px){main{padding:14px}.card dl{grid-template-columns:auto 1fr}}
+nav button{display:flex;align-items:center;gap:10px}
+nav svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side{flex:1 1 300px;display:flex;flex-direction:column;gap:16px}
+.side>.card{border-top:3px solid var(--club)}
+.star{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.summary .star img{height:96px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini.two{grid-template-columns:repeat(2,1fr)}
+.mini .kpi{padding:10px}
+.mini .kpi strong{font-size:1.2rem}
+</style>
+</head>
+<body>
+<aside><img id="logo" alt="Premier League" hidden><h1>Premier League 2026/27</h1><nav id="nav"></nav><button id="theme"></button></aside>
+<main><div id="controls"></div><p id="status" role="status"></p><div id="view"></div></main>
+<script>
+const $ = id => document.getElementById(id);
+const SQUAD_COLS = {player:'Player',position:'Position',age:'Age',availability:'Availability',games_played:'Games',starts:'Starts',minutes:'Mins',goals:'Goals',assists:'Assists',clean_sheets:'Clean sheets',news:'News'};
+const LABELS = {goals:'Goals',xg:'xG',goals_minus_xg:'Goals − xG',xa:'xA',creativity:'Creativity',threat:'Threat',saves:'Saves',clean_sheets:'Clean sheets',goals_conceded:'Goals conceded',xgc:'xG conceded',goals_prevented:'Goals prevented',tackles:'Tackles',recoveries:'Recoveries',cbi:'Clearances, blocks, interceptions'};
+let chart, current, badges = {};
+const CDN = 'https://resources.premierleague.com/premierleague25/';
+const TEAM_KEYS = ['team', 'home_team', 'away_team'];
+const POSITION_KEYS = {1:'Goalkeeper',2:'Defender',3:'Midfielder',4:'Attacker'};
+// Playstyle is named after the player's strongest radar axis.
+const STYLES = {goals:'Finisher',xg:'Gets into scoring positions',goals_minus_xg:'Clinical finisher',xa:'Chance creator',creativity:'Playmaker',threat:'Goal threat',saves:'Busy shot-stopper',goals_prevented:'Shot-stopper',clean_sheets:'Secure last line',goals_conceded:'Secure last line',xgc:'Defensively solid',tackles:'Ball winner',recoveries:'Ball recoverer',cbi:'Box defender'};
+function image(src, cls) {
+  const img = document.createElement('img');
+  img.src = CDN + src;
+  img.alt = '';
+  if (cls) img.className = cls;
+  img.onerror = () => img.remove();
+  return img;
+}
+const photo = (code, cls) => image('photos/players/110x140/' + code + '.png', cls);
+
+// Only the latest request may draw, so a slow reply cannot overwrite a newer screen.
+function paintChart() {
+  if (!chart) return;
+  const css = getComputedStyle(document.documentElement);
+  const colour = name => css.getPropertyValue(name).trim();
+  Object.entries(chart.options.scales).forEach(([id, scale]) => {
+    scale.grid.color = colour('--line');
+    scale.ticks.color = colour('--text');
+    if (id !== 'r') return;
+    scale.angleLines.color = colour('--line');
+    scale.pointLabels.color = colour('--text');
+    scale.ticks.backdropColor = 'transparent';
+  });
+  chart.options.plugins.legend.labels.color = colour('--text');
+  chart.update();
+}
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('theme').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+  try { localStorage.setItem('theme', theme); } catch (e) {}
+  paintChart();
+}
+$('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+let saved;
+try { saved = localStorage.getItem('theme'); } catch (e) {}
+setTheme(saved === 'light' ? 'light' : 'dark');
+
+// Paste the image address of the official Premier League logo between the quotes.
+const LOGO_URL = 'https://static.independent.co.uk/s3fs-public/thumbnails/image/2016/02/09/09/premier-league.jpg?quality=75&width=1250&crop=3%3A2%2Csmart&auto=webp';
+if (LOGO_URL) {
+  $('logo').onerror = () => $('logo').hidden = true;
+  $('logo').src = LOGO_URL;
+  $('logo').hidden = false;
+}
+
+function call(fn, arg, done) {
+  const ticket = current = {};
+  $('status').textContent = 'Loading…';
+  const run = google.script.run
+    .withSuccessHandler(data => { if (ticket === current) { $('status').textContent = ''; done(data); } })
+    .withFailureHandler(e => { $('status').textContent = 'Could not load data: ' + e.message; });
+  arg === null ? run[fn]() : run[fn](arg);
+}
+function table(rows, cols) {
+  const t = document.createElement('table');
+  const head = t.createTHead().insertRow();
+  Object.values(cols).forEach(label => head.appendChild(document.createElement('th')).textContent = label);
+  const body = t.createTBody();
+  rows.forEach(r => {
+    const tr = body.insertRow();
+    Object.keys(cols).forEach(k => {
+      const td = tr.insertCell();
+      td.textContent = r[k] ?? '–';
+      if (TEAM_KEYS.includes(k) && badges[r[k]]) td.prepend(image('badges/' + badges[r[k]] + '.svg'));
+      if (k === 'player' && r.code) td.prepend(photo(r.code, 'face'));
+    });
+  });
+  const wrap = document.createElement('div');
+  wrap.className = 'scroll';
+  wrap.appendChild(t);
+  $('view').replaceChildren(wrap);
+}
+function select(options, onChange, placeholder) {
+  const s = document.createElement('select');
+  if (placeholder) s.add(new Option(placeholder, ''));
+  options.forEach(o => s.add(new Option(o[1], o[0])));
+  s.onchange = () => onChange(s.value);
+  $('controls').appendChild(s);
+  return s;
+}
+
+// League positions per zone. With a 5th Champions League place, use 1-5, 6 and 7.
+const ZONES = [
+  {cls:'ucl', from:1, to:4, label:'Champions League', colour:'#4fc3f7'},
+  {cls:'uel', from:5, to:5, label:'Europa League', colour:'#ff8a00'},
+  {cls:'uecl', from:6, to:6, label:'Conference League', colour:'#39ff14'},
+  {cls:'rel', from:18, to:20, label:'Relegation', colour:'#ff1020'}
+];
+function leagueTable(rows) {
+  table(rows, {position:'#', team:'Club', played:'P', won:'W', drawn:'D', lost:'L', goals_for:'GF', goals_against:'GA', goal_difference:'GD', points:'Pts'});
+  const t = $('view').querySelector('table');
+  t.className = 'league';
+  rows.forEach((r, i) => {
+    const zone = ZONES.find(z => Number(r.position) >= z.from && Number(r.position) <= z.to);
+    if (zone) t.tBodies[0].rows[i].className = zone.cls;
+  });
+  const legend = $('view').appendChild(document.createElement('ul'));
+  legend.className = 'legend';
+  ZONES.forEach(z => {
+    const item = legend.appendChild(document.createElement('li'));
+    item.textContent = z.label;
+    item.style.setProperty('--zone', z.colour);
+  });
+}
+
+// Club main colour and the text colour that reads on it.
+const COLOURS = {Arsenal:['#EF0107'],'Aston Villa':['#670E36'],Bournemouth:['#DA291C'],Brentford:['#E30613'],Brighton:['#0057B8'],Chelsea:['#034694'],Coventry:['#78C8F0','#111'],'Crystal Palace':['#1B458F'],Everton:['#003399'],Fulham:['#111111'],Hull:['#F5A12D','#111'],Ipswich:['#3A64A3'],Leeds:['#FFCD00','#111'],Liverpool:['#C8102E'],'Man City':['#6CABDD','#111'],'Man Utd':['#DA291C'],Newcastle:['#241F20'],"Nott'm Forest":['#DD0000'],Spurs:['#132257'],Sunderland:['#EB172B']};
+const LIMITS = {Defender:[3,5,'CB'], Midfielder:[2,5,'CM'], Attacker:[1,3,'ST']};
+// Spot for each role: [left %, top %], attacking upwards.
+const SPOTS = {GK:[50,91],LB:[13,70],CB:[50,74],RB:[87,70],LWB:[11,60],RWB:[89,60],CDM:[50,59],CM:[50,47],LM:[14,44],RM:[86,44],CAM:[50,32],LW:[17,22],RW:[83,22],ST:[50,11]};
+// A role in player_notes overrides these.
+const ROLES = {'Arsenal|Calafiori':'LB','Arsenal|Gabriel':'CB','Arsenal|Konsa':'CB','Arsenal|White':'RB','Arsenal|Rice':'CDM','Arsenal|Bruno G.':'CM','Arsenal|Ødegaard':'CAM','Arsenal|Tzolis':'LW','Arsenal|Madueke':'RW','Arsenal|Havertz':'ST'};
+const PITCH = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+<polygon points="12,0 88,0 100,100 0,100" fill="#1d7a1d"/>
+<path d="M10.8,10H89.2L90.4,20H9.6ZM8.4,30H91.6L92.8,40H7.2ZM6,50H94L95.2,60H4.8ZM3.6,70H96.4L97.6,80H2.4ZM1.2,90H98.8L100,100H0Z" fill="#fff" opacity=".07"/>
+<path d="M14,2H86L97,98H3ZM8.5,50H91.5M31,2L29,16H71L69,2M26,98L27,82H73L74,98M41,16Q50,22 59,16M41,82Q50,75 59,82M38,50a12,8 0 1,0 24,0a12,8 0 1,0 -24,0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+
+// Most-started available players, within a sensible shape.
+function bestXI(squad) {
+  const pool = squad.filter(p => p.availability === 'Available')
+    .sort((a, b) => b.starts - a.starts || b.minutes - a.minutes);
+  const xi = [];
+  const count = pos => xi.filter(p => p.position === pos).length;
+  Object.keys(LIMITS).forEach(pos => xi.push(...pool.filter(p => p.position === pos).slice(0, LIMITS[pos][0])));
+  pool.forEach(p => {
+    const limit = LIMITS[p.position];
+    if (limit && xi.length < 10 && !xi.includes(p) && count(p.position) < limit[1]) xi.push(p);
+  });
+  return {keeper: pool.find(p => p.position === 'Goalkeeper'), outfield: xi,
+          shape: Object.keys(LIMITS).map(count).join('-')};
+}
+
+// Formation from roles, only when every outfield player has one.
+function roleShape(roles) {
+  const n = list => roles.filter(r => list.includes(r)).length;
+  const back = n(['LB','CB','RB','LWB','RWB']), mid = n(['CDM','CM']);
+  const cam = n(['CAM']), wide = n(['LM','RM','LW','RW']), st = n(['ST']);
+  if (back + mid + cam + wide + st !== 10) return '';
+  return (cam ? [back, mid, cam + wide, st] : [back, mid, wide + st]).join('-');
+}
+
+function add(parent, tag, text, cls) {
+  const el = parent.appendChild(document.createElement(tag));
+  if (text != null) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+}
+
+function clubPage(club, results) {
+  const st = club.stats, xi = bestXI(club.squad);
+  const key = Object.keys(COLOURS).find(k => st.team.startsWith(k));
+  const page = document.createElement('div');
+  page.className = 'summary';
+  page.style.setProperty('--club', (COLOURS[key] || ['#555'])[0]);
+
+  const players = (xi.keeper ? [xi.keeper] : []).concat(xi.outfield).map(p => {
+    const own = String(club.positions[p.player] || ROLES[st.team + '|' + p.player] || '').toUpperCase();
+    const known = p.position === 'Goalkeeper' || (own in SPOTS && own !== 'GK');
+    const role = p.position === 'Goalkeeper' ? 'GK' : known ? own : LIMITS[p.position][2];
+    return {name: p.player, role: role, known: known};
+  });
+  const outfield = players.filter(p => p.role !== 'GK');
+  const shape = club.formation || (outfield.every(p => p.known) && roleShape(outfield.map(p => p.role))) || xi.shape;
+  const style = st.attack >= 4 && st.defence >= 4 ? 'Strong at both ends' : st.attack >= 4 ? 'Attack-minded'
+    : st.defence >= 4 ? 'Defence-first' : st.midfield >= 4 ? 'Midfield-driven' : 'Balanced';
+
+  const head = add(page, 'div', null, 'club-head');
+  if (badges[st.team]) head.appendChild(image('badges/' + badges[st.team] + '.svg'));
+  add(head, 'h2', st.team);
+  const tiles = add(page, 'div', null, 'kpis');
+  [['Win rate', Math.round(100 * st.won / st.played) + '%'], ['Record (W-D-L)', st.won + '-' + st.drawn + '-' + st.lost],
+   ['Formation', shape], ['Playstyle', club.playstyle || style]].forEach(([label, value]) => {
+    const tile = add(tiles, 'div', null, 'kpi');
+    add(tile, 'small', label);
+    add(tile, 'strong', value);
+  });
+  const side = add(page, 'div', null, 'side');
+  const card = add(side, 'div', null, 'card');
+  add(card, 'h3', 'Squad rating');
+  [['Attack', st.attack], ['Midfield', st.midfield], ['Defence', st.defence]].forEach(([label, n]) => {
+    const row = add(card, 'div', null, 'form');
+    add(row, 'span', label);
+    add(row, 'span', '★'.repeat(n) + '☆'.repeat(5 - n), 'stars').setAttribute('aria-label', n + ' out of 5');
+  });
+
+  const star = club.best && club.squad.find(p => p.player_id === club.best.player_id);
+  if (star) {
+    const box = add(side, 'div', null, 'card');
+    add(box, 'h3', 'Best player');
+    const top = add(box, 'div', null, 'star');
+    if (star.code) top.appendChild(photo(star.code));
+    const who = add(top, 'div');
+    add(who, 'h2', star.player);
+    const role = club.positions[star.player] || ROLES[st.team + '|' + star.player];
+    add(who, 'div', star.position + (role ? ' (' + role + ')' : '') + ' · Age ' + (star.age ?? '–'));
+    const grid = add(box, 'div', null, 'mini');
+    [['FPL points', club.best.points], ['Games', star.games_played], ['Minutes', star.minutes],
+     ['Goals', star.goals], ['Assists', star.assists], ['Clean sheets', star.clean_sheets]].forEach(([label, value]) => {
+      const cell = add(grid, 'div', null, 'kpi');
+      add(cell, 'small', label);
+      add(cell, 'strong', value ?? '–');
+    });
+  }
+  const depth = add(side, 'div', null, 'card');
+  add(depth, 'h3', 'Players per position');
+  const counts = add(depth, 'div', null, 'mini two');
+  ['Goalkeeper', 'Defender', 'Midfielder', 'Attacker'].forEach(position => {
+    const cell = add(counts, 'div', null, 'kpi');
+    add(cell, 'small', position);
+    add(cell, 'strong', club.squad.filter(p => p.position === position).length);
+  });
+
+  const pitch = add(page, 'div', null, 'pitch');
+  pitch.innerHTML = PITCH;
+  players.forEach(p => {
+    const same = players.filter(x => x.role === p.role);
+    const gap = Math.min(24, 76 / Math.max(1, same.length - 1));
+    // Players sharing a role spread out; left and right roles stay on their own side.
+    let x = SPOTS[p.role][0], y = SPOTS[p.role][1];
+    const step = same.indexOf(p);
+    x += x === 50 ? (step - (same.length - 1) / 2) * gap : (x < 50 ? 1 : -1) * step * gap;
+    const cell = add(pitch, 'div', null, 'player');
+    cell.style.left = 50 + (x - 50) * (0.78 + 0.22 * y / 100) + '%';
+    cell.style.top = y + '%';
+    const shirt = add(cell, 'div', null, 'shirt');
+    add(shirt, 'i');
+        add(cell, 'div', p.role, 'role');
+    add(cell, 'div', p.name);
+  });
+
+  const panels = add(page, 'div', null, 'panels');
+  const mine = results.filter(r => r.finished === 'true' && (r.home_team === st.team || r.away_team === st.team))
+    .map(r => {
+      const home = r.home_team === st.team;
+      const gf = Number(home ? r.home_score : r.away_score), ga = Number(home ? r.away_score : r.home_score);
+      return {gw: r.gameweek, gf: gf, ga: ga, result: gf > ga ? 'W' : gf === ga ? 'D' : 'L',
+              opponent: (home ? r.away_team + ' (H)' : r.home_team + ' (A)')};
+    });
+  const last = add(panels, 'div', null, 'card');
+  add(last, 'h3', 'Last 5 games');
+  mine.slice(-5).reverse().forEach(m => {
+    const row = add(last, 'div', null, 'form');
+    add(row, 'span', 'GW' + m.gw + ' ' + m.opponent);
+    add(row, 'b', m.result + ' ' + m.gf + '-' + m.ga, m.result);
+  });
+  [['Top scorers', 'goals'], ['Top assisters', 'assists']].forEach(([title, field]) => {
+    const box = add(panels, 'div', null, 'card');
+    add(box, 'h3', title);
+    club.squad.filter(p => Number(p[field]) > 0).sort((a, b) => b[field] - a[field]).slice(0, 3).forEach(p => {
+      const row = add(box, 'div', null, 'form');
+      add(row, 'span', p.player);
+      add(row, 'b', p[field]);
+    });
+  });
+  const trend = add(panels, 'div', null, 'card wide');
+  const canvas = add(trend, 'canvas');
+  $('view').replaceChildren(page);
+
+  const weeks = [...new Set(mine.map(m => m.gw))];
+  const total = (gw, f) => mine.filter(m => m.gw === gw).reduce((sum, m) => sum + m[f], 0);
+  if (chart) chart.destroy();
+  chart = new Chart(canvas, {type: 'line',
+    data: {labels: weeks.map(w => 'GW' + w), datasets: [['Goals for', 'gf', '#00c2ff'], ['Goals against', 'ga', '#ff2882']]
+      .map(([label, f, colour]) => ({label: label, data: weeks.map(w => total(w, f)), borderColor: colour, backgroundColor: colour}))},
+    options: {maintainAspectRatio: false, scales: {x: {}, y: {beginAtZero: true, ticks: {precision: 0}}}}});
+  paintChart();
+}
+
+const SCREENS = {
+  'League table': () => call('getLeague', null, leagueTable),
+  'Club summary': () => call('getLeague', null, rows => {
+    const teams = rows.map(r => r.team).sort();
+    const show = team => call('getClub', team, club => call('getResults', null, results => clubPage(club, results)));
+    select(teams.map(t => [t, t]), show);
+    show(teams[0]);
+  }),
+  'Results': () => call('getResults', null, rows => {
+    const weeks = [...new Set(rows.map(r => r.gameweek))];
+    const played = rows.filter(r => r.finished === 'true').map(r => Number(r.gameweek));
+    const show = gw => table(rows.filter(r => r.gameweek === gw).map(r => ({...r,
+      score: r.home_score === null ? 'v' : r.home_score + ' - ' + r.away_score})),
+      {kickoff:'Kick-off (WIB)',home_team:'Home',score:'Score',away_team:'Away'});
+    const s = select(weeks.map(w => [w, 'Gameweek ' + w]), show);
+    s.value = String(Math.max(1, ...played));
+    show(s.value);
+  }),
+  'Squads': () => call('getLeague', null, rows => {
+    const teams = rows.map(r => r.team).sort();
+    const show = team => call('getSquad', team, squad => table(squad, SQUAD_COLS));
+    select(teams.map(t => [t, t]), show);
+    show(teams[0]);
+  }),
+  'Player radar': () => call('getPlayers', null, players => {
+    const option = p => [p.player_id, p.player + ' (' + p.team + ')'];
+    const box = document.createElement('div');
+    box.className = 'chart';
+    const canvas = box.appendChild(document.createElement('canvas'));
+    let first, second;
+    const draw = () => {
+      if (chart) chart.destroy();
+      chart = null;
+      const ids = [first.value, second.value].filter(Boolean);
+      const sets = [], load = i => call('getRadar', ids[i], rows => {
+        sets.push({rows: rows, name: players.find(p => p.player_id === ids[i]).player});
+        if (i + 1 < ids.length) return load(i + 1);
+        profiles(ids, sets, 0);
+        chart = new Chart(canvas, {type: 'radar',
+          data: {labels: sets[0].rows.map(r => LABELS[r.metric]),
+            datasets: sets.map((s, n) => ({label: s.name, data: s.rows.map(r => Number(r.percentile)),
+              raw: s.rows.map(r => r.per90_value), borderColor: n ? '#ff2882' : '#00c2ff',
+              backgroundColor: n ? '#ff288226' : '#00c2ff26'}))},
+          options: {scales: {r: {min: 0, max: 100}}, plugins: {tooltip: {callbacks: {
+            label: c => c.dataset.label + ': percentile ' + c.raw + ' (' + c.dataset.raw[c.dataIndex] + ' per 90)'}}}}});
+        paintChart();
+      });
+      cards.replaceChildren();
+      if (ids.length) load(0);
+    };
+    const profiles = (ids, sets, i) => call('getProfile', ids[i], p => {
+      const best = sets[i].rows.reduce((a, b) => Number(b.percentile) > Number(a.percentile) ? b : a);
+      const card = cards.appendChild(document.createElement('div'));
+      card.className = 'card';
+      const faces = card.appendChild(document.createElement('div'));
+      faces.className = 'faces';
+      faces.appendChild(photo(p.code));
+      if (badges[p.team]) faces.appendChild(image('badges/' + badges[p.team] + '.svg', 'crest'));
+      const list = card.appendChild(document.createElement('dl'));
+      const element = players.find(x => x.player_id === ids[i]).element_type;
+      [['Name', p.player], ['Club', p.team], ['Age', p.age],
+       ['Position(s)', p.positions || POSITION_KEYS[element]], ['Playstyle', p.playstyle || STYLES[best.metric]],
+       ['Games', p.games_played], ['Minutes', p.minutes], ['Goals', p.goals], ['Assists', p.assists],
+       ['Clean sheets', p.clean_sheets]].forEach(([label, value]) => {
+        list.appendChild(document.createElement('dt')).textContent = label;
+        list.appendChild(document.createElement('dd')).textContent = value ?? '–';
+      });
+      if (i + 1 < ids.length) profiles(ids, sets, i + 1);
+    });
+    const peers = () => {
+      const p = players.find(x => x.player_id === first.value);
+      second.length = 1;
+      players.filter(x => x.element_type === p.element_type && x !== p)
+        .forEach(x => second.add(new Option(option(x)[1], x.player_id)));
+      draw();
+    };
+    first = select(players.map(option), peers);
+    second = select([], draw, 'Compare with…');
+    const cards = document.createElement('div');
+    cards.className = 'cards';
+    $('view').replaceChildren(cards, box);
+    peers();
+  })
+};
+
+function open(name, button) {
+  [...$('nav').children].forEach(b => b.removeAttribute('aria-current'));
+  button.setAttribute('aria-current', 'page');
+  $('controls').replaceChildren();
+  $('view').replaceChildren();
+  SCREENS[name]();
+}
+const ICONS = {
+  'League table': '<path d="M4 6h16M4 12h16M4 18h16M9 6v12"/>',
+  'Club summary': '<path d="M12 3l8 3v5c0 5-3.500 8-8 10-4.500-2-8-5-8-10V6z"/>',
+  'Results': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l3 3 5-5"/>',
+  'Squads': '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-8 12-8 12 0M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6"/>',
+  'Player radar': '<path d="M12 3l8 6-3 10H7L4 9zM12 8l4 3-2 5h-4l-2-5z"/>'
+};
+Object.keys(SCREENS).forEach(name => {
+  const b = $('nav').appendChild(document.createElement('button'));
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
+  b.append(name);
+  b.onclick = () => open(name, b);
+});
+call('getTeams', null, rows => {
+  rows.forEach(t => badges[t.name] = t.code);
+  $('nav').firstChild.click();
+});
+</script>
+</body>
+</html>
